@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>地图找房 - 二手好房</title>
+    <link rel="icon" href="/static/img/favicon.ico" type="image/x-icon"/>
+    <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/font-awesome.min.css" rel="stylesheet">
+    <link href="/static/css/clean-blog.min.css" rel="stylesheet">
+    <link href="/static/css/polish.css" rel="stylesheet">
+    <link href="/static/css/upgrade.css?v=20260617-1" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link href="/static/css/map.css" rel="stylesheet">
+</head>
+
+<body class="map-page">
+<nav class="navbar navbar-expand-lg navbar-light fixed-top" id="mainNav">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">二手好房</a>
+        <button class="navbar-toggler navbar-toggler-right" type="button" data-toggle="collapse"
+                data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false"
+                aria-label="Toggle navigation">
+            Menu
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/map">地图找房</a></li>
+                <li class="nav-item" id="user">
+                    {% if request.cookies.get('name') %}
+                    <a id='u_name' class="nav-link" href="/user/{{ request.cookies.get('name') }}">{{ request.cookies.get('name') }}</a>
+                    {% else %}
+                    <a class="nav-link" data-toggle="modal" data-target="#login" href="">登录</a>
+                    {% endif %}
+                </li>
+                {% if request.cookies.get('name') %}
+                <li class="nav-item"><a class="nav-link" id="logout" href="">退出登录</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="map-shell">
+    <aside class="map-panel">
+        <div class="map-panel__hero">
+            <h1>地图找房</h1>
+            <p>按区域、价格、户型和通勤圈筛选房源</p>
+        </div>
+        <form id="map-filter" class="map-filter">
+            <label>
+                <span>关键词</span>
+                <input type="text" name="keyword" placeholder="区域 / 商圈 / 小区">
+            </label>
+            <div class="map-filter__row">
+                <label>
+                    <span>最低租金</span>
+                    <input type="number" name="min_price" min="0" placeholder="0">
+                </label>
+                <label>
+                    <span>最高租金</span>
+                    <input type="number" name="max_price" min="0" placeholder="不限">
+                </label>
+            </div>
+            <div class="map-filter__row">
+                <label>
+                    <span>户型</span>
+                    <input type="text" name="rooms" placeholder="如 2室">
+                </label>
+                <label>
+                    <span>排序</span>
+                    <select name="sort">
+                        <option value="views">热度优先</option>
+                        <option value="price_asc">租金从低到高</option>
+                        <option value="price_desc">租金从高到低</option>
+                    </select>
+                </label>
+            </div>
+            <button type="submit" class="map-filter__button">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                更新地图
+            </button>
+        </form>
+
+        <section class="map-commute">
+            <div>
+                <strong>通勤圈</strong>
+                <span id="commute-status">点击地图设置通勤中心</span>
+            </div>
+            <select id="commute-radius">
+                <option value="1500">1.5 公里</option>
+                <option value="3000" selected>3 公里</option>
+                <option value="5000">5 公里</option>
+                <option value="8000">8 公里</option>
+            </select>
+            <button type="button" id="clear-commute">清除</button>
+        </section>
+
+        <section class="map-stats" aria-label="地图统计">
+            <div>
+                <strong data-map-total>0</strong>
+                <span>套房源</span>
+            </div>
+            <div>
+                <strong data-map-avg>0</strong>
+                <span>平均租金</span>
+            </div>
+            <div>
+                <strong data-map-blocks>0</strong>
+                <span>商圈</span>
+            </div>
+        </section>
+
+        <div class="map-result-head">
+            <strong>地图房源</strong>
+            <span id="map-result-count">0 套</span>
+        </div>
+        <div id="map-results" class="map-results"></div>
+    </aside>
+    <section class="map-stage">
+        <div id="house-map"></div>
+        <div class="map-layer-switch" aria-label="地图风格切换">
+            <button type="button" class="is-active" data-map-style="street">
+                <i class="fa fa-map" aria-hidden="true"></i>
+                二维
+            </button>
+            <button type="button" data-map-style="satellite">
+                <i class="fa fa-globe" aria-hidden="true"></i>
+                卫星
+            </button>
+        </div>
+        <div class="map-hint">
+            <i class="fa fa-map-marker" aria-hidden="true"></i>
+            点击地图任意位置创建通勤圈
+        </div>
+    </section>
+</main>
+
+<script src="/static/vendor/jquery/jquery.min.js"></script>
+<script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/login.js"></script>
+<script src="/static/js/clean-blog.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/js/ai-compare.js?v=20260617-1"></script>
+<script src="/static/js/map-finder.js"></script>
+</body>
+
+</html>

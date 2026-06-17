@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>房源信息展示系统原始项目开发文档</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f1f3f5;
+            color: #222;
+            font-family: "SimSun", "Microsoft YaHei", Arial, sans-serif;
+            line-height: 1.85;
+        }
+        .page {
+            width: 900px;
+            margin: 32px auto;
+            padding: 72px 86px;
+            background: #fff;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .08);
+        }
+        h1, h2, h3, h4 {
+            color: #111;
+            line-height: 1.45;
+        }
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin: 80px 0 32px;
+            letter-spacing: 1px;
+        }
+        h2 {
+            font-size: 22px;
+            margin-top: 34px;
+            border-bottom: 1px solid #d9dde3;
+            padding-bottom: 8px;
+        }
+        h3 {
+            font-size: 18px;
+            margin-top: 24px;
+        }
+        h4 {
+            font-size: 16px;
+            margin-top: 18px;
+        }
+        p {
+            margin: 10px 0;
+            text-indent: 2em;
+            text-align: justify;
+        }
+        .center {
+            text-align: center;
+            text-indent: 0;
+        }
+        .meta {
+            margin: 48px 0 72px;
+            font-size: 16px;
+        }
+        .abstract,
+        .keywords,
+        .note,
+        .figure-tip {
+            border: 1px solid #d9dde3;
+            background: #f8fafc;
+            padding: 14px 18px;
+            margin: 16px 0;
+        }
+        .abstract p,
+        .keywords p,
+        .note p,
+        .figure-tip p {
+            text-indent: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0 22px;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #cfd6df;
+            padding: 8px 10px;
+            vertical-align: top;
+        }
+        th {
+            background: #eef2f7;
+            text-align: center;
+        }
+        code {
+            font-family: Consolas, "Courier New", monospace;
+            background: #f1f3f5;
+            padding: 1px 4px;
+        }
+        pre {
+            background: #f7f7f7;
+            border: 1px solid #d8d8d8;
+            padding: 12px 14px;
+            overflow-x: auto;
+            line-height: 1.55;
+            font-size: 13px;
+        }
+        ul, ol {
+            margin-left: 24px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        .toc p {
+            text-indent: 0;
+            margin: 4px 0;
+        }
+        .caption {
+            text-align: center;
+            text-indent: 0;
+            color: #555;
+            font-size: 14px;
+        }
+        @media print {
+            body {
+                background: #fff;
+            }
+            .page {
+                width: auto;
+                margin: 0;
+                padding: 36px 54px;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<article class="page">
+    <h1>房源信息展示系统原始项目开发文档</h1>
+    <p class="center">基于 Flask 与 MySQL 的租房信息展示、检索、统计与推荐系统设计说明</p>
+    <div class="meta">
+        <p class="center">文档性质：原始项目开发文档</p>
+        <p class="center">适用范围：排除后续升级功能后的基础项目版本</p>
+        <p class="center">生成日期：2026 年 6 月</p>
+    </div>
+
+    <div class="note">
+        <p><strong>范围说明：</strong>本文档仅描述原始项目应具备的基础开发内容，包括房源展示、首页检索、列表分页、详情展示、用户注册登录、收藏、浏览记录、协同过滤推荐、统计图表、线性回归价格趋势预测、MySQL 数据访问与 Flask 蓝图组织。本文明确排除后续升级点，例如 AI 房源对比助手、DeepSeek 接入、地图找房、二维/卫星地图切换、悬浮窗交互、全文检索增强、复杂排序筛选增强、收藏夹分页、返回键统一组件、可拖拽聊天窗口、地图页热点点位等升级内容。</p>
+    </div>
+
+    <h2>摘 要</h2>
+    <div class="abstract">
+        <p>随着城市租赁市场规模扩大，用户在选择房源时需要同时关注位置、租金、面积、户型、交通、配套、浏览热度以及区域价格变化等多类信息。传统静态房源展示页面往往只能提供有限的列表浏览能力，缺乏对用户行为数据、价格趋势数据和户型分布数据的整理分析。本文档围绕一个基于 Flask 框架开发的房源信息展示系统，对其原始项目版本进行系统化说明。系统采用 Python 作为主要开发语言，使用 Flask 完成 Web 路由与模板渲染，使用 Flask-SQLAlchemy 与 PyMySQL 连接 MySQL 数据库，使用 Bootstrap、jQuery 与 ECharts 完成前端页面布局、交互与图表展示，并使用 scikit-learn 中的线性回归模型实现基础价格走势预测。</p>
+        <p>原始项目围绕租房业务中的信息展示与用户行为记录展开，主要模块包括：首页房源概览与关键词提示、房源列表分页、房源详情页、用户注册登录、用户信息维护、收藏管理、浏览记录管理、基于浏览行为的推荐、户型占比统计、小区房源数量统计、房价走势预测以及不同户型价格走势展示。系统采用蓝图方式拆分业务模块，使首页、列表、详情、用户中心等功能相对独立，便于后续维护。数据库层面主要设计了房源信息表、用户信息表和房源推荐记录表三类实体，以支持基础的展示、检索、用户行为记录和推荐计算。</p>
+        <p>本文档从项目背景、需求分析、总体设计、数据库设计、模块设计、核心实现、前端页面设计、算法设计、测试方案、部署说明和维护建议等方面进行阐述，并提供适合插入论文或答辩材料的图片位置提示。文档强调原始项目的技术路线、业务流程和数据结构，不包含后续新增的大型升级功能，因此可作为课程设计、毕业设计、项目说明书或系统开发报告的基础文档。</p>
+    </div>
+
+    <div class="keywords">
+        <p><strong>关键词：</strong>Flask；MySQL；房源展示；房源推荐；ECharts；线性回归；Web 开发；租房信息系统</p>
+    </div>
+
+    <h2>目 录</h2>
+    <div class="toc">
+        <p>1 绪论</p>
+        <p>2 系统需求分析</p>
+        <p>3 系统总体设计</p>
+        <p>4 数据库设计</p>
+        <p>5 主要功能模块设计与实现</p>
+        <p>6 数据统计与预测可视化设计</p>
+        <p>7 推荐算法设计</p>
+        <p>8 前端页面与交互设计</p>
+        <p>9 系统运行环境与部署说明</p>
+        <p>10 测试方案</p>
+        <p>11 原始项目边界与后续扩展说明</p>
+        <p>12 结论</p>
+    </div>
+
+    <h2>1 绪论</h2>
+    <h3>1.1 项目背景</h3>
+    <p>住房租赁是城市生活中的高频需求。对于租房用户而言，房源选择并不只是简单比较租金高低，还涉及区域位置、交通便利度、居住面积、户型结构、周边配套、房屋优势、发布时间、浏览热度等多维信息。若缺少统一的信息展示平台，用户往往需要在大量零散页面之间反复对比，检索效率较低，决策成本较高。因此，设计一个能够集中展示房源信息、支持基本搜索和分类浏览、记录用户行为并提供推荐结果的房源信息展示系统，具有较强的实际意义。</p>
+    <p>本项目原始版本以“二手好房”类房源展示业务为基础，重点解决租房信息的组织与呈现问题。系统面向普通租房用户，提供首页浏览、房源列表、详情查看、注册登录、收藏与浏览记录等常规功能。同时，系统引入图表分析能力，用于展示某商圈下户型占比、小区房源数量、房价趋势以及不同户型的价格走势，使用户能够从数据角度理解区域市场情况。</p>
+    <p>项目采用 Flask 作为后端框架。Flask 框架轻量灵活，适合中小型 Web 系统开发；MySQL 用于存储结构化房源与用户数据；ECharts 用于构建可视化图表；scikit-learn 用于实现基础线性回归预测。这些技术组合具有学习成本适中、部署简单、功能覆盖完整的特点，适合教学项目与原型系统开发。</p>
+
+    <div class="figure-tip">
+        <p><strong>图 1-1 插入位置建议：</strong>在此处插入“系统首页截图”。截图应展示导航栏、搜索框、新房源/热门房源区域，用于说明项目面向用户的第一入口。</p>
+    </div>
+
+    <h3>1.2 项目开发目标</h3>
+    <p>原始项目的核心目标是构建一个完整的租房信息展示系统，使用户能够通过浏览和搜索快速找到感兴趣的房源，并在详情页查看完整信息。系统还应能记录用户的收藏与浏览行为，在用户中心集中展示个人相关数据，并基于浏览行为提供个性化推荐。</p>
+    <p>从系统功能角度看，本项目应实现以下目标：第一，完成房源基础信息展示，包括标题、户型、面积、价格、朝向、租住类型、区域、小区、交通、配套、优势、周边和出行信息等；第二，完成首页搜索提示和列表分页功能，使用户能够从地区或户型维度进入房源集合；第三，完成详情页展示和统计图表展示，使用户能够理解单套房源及其所在商圈的市场特征；第四，完成用户注册、登录、退出、个人资料修改、收藏和浏览记录管理；第五，完成基于浏览记录的推荐，为用户提供与历史偏好相近的房源。</p>
+    <p>从工程实现角度看，本项目应具备清晰的代码组织结构，后端使用 Flask 蓝图拆分模块，前端使用模板与静态资源分层管理，数据库模型通过 SQLAlchemy 映射为 Python 类，推荐算法与数据库查询工具放在工具模块中，从而保证项目具备可读性和可维护性。</p>
+
+    <h3>1.3 原始项目范围界定</h3>
+    <p>本文档以原始项目为描述对象。所谓原始项目，是指在基础房源展示系统中已经存在或可由基础业务自然构成的功能集合，不包含后续为了升级展示效果和增强智能能力而加入的功能。原始项目关注房源信息管理、基础检索、详情展示、用户行为记录、统计图表和推荐算法。</p>
+    <p>为避免混淆，以下内容不纳入原始项目文档范围：地图找房页面、地图点位、二维地图与卫星地图切换、AI 对比悬浮窗、AI 总结房源、DeepSeek API 接入、可拖动可最小化聊天组件、详情页快捷跳转地图对比、全文检索加权排序、复杂排序筛选增强、收藏夹分页样式优化以及统一返回键等。这些内容属于后续升级方向，不作为本文档中的原始功能进行描述。</p>
+
+    <h2>2 系统需求分析</h2>
+    <h3>2.1 用户角色分析</h3>
+    <p>原始系统面向的主要用户是普通租房用户。用户可以在未登录状态下浏览首页、查看新发布房源、查看热门房源、进入列表页、查看详情页和浏览图表信息。登录后，用户可以进一步使用收藏、浏览记录、个人中心和个性化推荐等功能。系统没有设计后台管理员角色，因此原始项目重点是面向前台用户的信息展示与行为服务。</p>
+    <p>未登录用户的行为范围相对简单，主要包括访问首页、通过地区或户型进行搜索、浏览最新房源与热门房源、进入详情页查看房源参数及区域统计图表。登录用户在此基础上可以保存收藏、维护个人资料、积累浏览历史，并由系统根据历史行为计算推荐结果。</p>
+
+    <h3>2.2 功能性需求</h3>
+    <table>
+        <tr>
+            <th>需求编号</th>
+            <th>需求名称</th>
+            <th>需求描述</th>
+            <th>涉及模块</th>
+        </tr>
+        <tr>
+            <td>FR-01</td>
+            <td>首页展示</td>
+            <td>展示房源总量、最新房源、热门房源，并提供地区搜索和户型搜索入口。</td>
+            <td><code>index_page.py</code>、<code>templates/index.html</code></td>
+        </tr>
+        <tr>
+            <td>FR-02</td>
+            <td>关键词提示</td>
+            <td>用户输入地区或户型关键词时，系统返回匹配结果及数量，用于辅助搜索。</td>
+            <td><code>/search/keyword/</code></td>
+        </tr>
+        <tr>
+            <td>FR-03</td>
+            <td>房源列表</td>
+            <td>系统按照发布时间或浏览热度展示房源列表，并支持分页访问。</td>
+            <td><code>list_page.py</code>、<code>templates/list.html</code></td>
+        </tr>
+        <tr>
+            <td>FR-04</td>
+            <td>房源详情</td>
+            <td>展示单套房源完整信息，包括价格、面积、户型、交通、设施、优势、周边和出行等。</td>
+            <td><code>detail_page.py</code>、<code>templates/detail_page.html</code></td>
+        </tr>
+        <tr>
+            <td>FR-05</td>
+            <td>用户注册登录</td>
+            <td>用户可注册账号、登录系统、退出登录，并通过 Cookie 保持短期登录状态。</td>
+            <td><code>user.py</code>、<code>static/js/login.js</code></td>
+        </tr>
+        <tr>
+            <td>FR-06</td>
+            <td>用户中心</td>
+            <td>展示个人资料、收藏房源和浏览记录，并支持修改昵称、密码、邮箱和地址。</td>
+            <td><code>user.py</code>、<code>templates/user_page.html</code></td>
+        </tr>
+        <tr>
+            <td>FR-07</td>
+            <td>收藏管理</td>
+            <td>登录用户可以收藏房源，也可以从用户中心取消收藏。</td>
+            <td><code>/add/collection/&lt;hid&gt;</code>、<code>/collect_off</code></td>
+        </tr>
+        <tr>
+            <td>FR-08</td>
+            <td>浏览记录</td>
+            <td>登录用户查看详情页后，系统记录房源 ID，并可在用户中心清空浏览记录。</td>
+            <td><code>detail_page.py</code>、<code>/del_record</code></td>
+        </tr>
+        <tr>
+            <td>FR-09</td>
+            <td>房源推荐</td>
+            <td>系统根据用户浏览行为生成推荐记录，并在详情页展示推荐房源。</td>
+            <td><code>utils/pearson_recommend.py</code></td>
+        </tr>
+        <tr>
+            <td>FR-10</td>
+            <td>统计可视化</td>
+            <td>详情页提供户型占比、小区数量、价格走势和户型价格走势图表。</td>
+            <td><code>ECharts</code> 图表脚本</td>
+        </tr>
+    </table>
+
+    <h3>2.3 非功能性需求</h3>
+    <p>系统应具备基本可用性。页面结构应清晰，普通用户能够通过导航栏、搜索框和列表卡片理解操作路径。房源详情页应重点展示核心居住信息，图表区域应辅助用户理解区域数据，而不是取代基础房源信息。</p>
+    <p>系统应具备基本可维护性。后端代码应按业务模块拆分为首页模块、列表模块、详情模块和用户模块；数据库模型集中定义；推荐算法与数据库连接工具独立放置在工具目录。这样的组织方式能够降低后续定位问题和扩展功能的成本。</p>
+    <p>系统应具备基本可靠性。查询不存在的房源时应避免页面异常，用户未登录时应限制收藏等个性化操作，数据库连接失败时工具函数应返回空结果，图表接口在无数据情况下应返回空数组结构，避免前端渲染中断。</p>
+
+    <h2>3 系统总体设计</h2>
+    <h3>3.1 技术架构</h3>
+    <p>原始项目采用典型的轻量级 Web 应用架构。浏览器作为客户端，通过 HTTP 请求访问 Flask 服务端。服务端根据路由规则调用不同蓝图中的视图函数，视图函数通过 SQLAlchemy ORM 或 PyMySQL 查询 MySQL 数据库，得到数据后渲染 Jinja2 模板或返回 JSON。前端页面通过 HTML、CSS、Bootstrap、jQuery 和 ECharts 展示数据，并在部分图表区域通过 Ajax 请求动态获取统计结果。</p>
+    <p>系统技术栈可以分为四层。第一层是表现层，主要由模板文件和静态资源构成；第二层是控制层，主要由 Flask 蓝图和路由函数构成；第三层是业务与算法层，包括浏览记录处理、收藏处理、推荐算法、线性回归预测等；第四层是数据层，由 MySQL 数据库和模型类组成。</p>
+
+    <div class="figure-tip">
+        <p><strong>图 3-1 插入位置建议：</strong>在此处插入“系统总体架构图”。图中建议包含浏览器、Flask 应用、蓝图模块、SQLAlchemy/PyMySQL、MySQL 数据库、ECharts 前端图表之间的数据流。</p>
+    </div>
+
+    <h3>3.2 项目目录结构</h3>
+    <pre>house/
+├─ app.py                    Flask 应用入口，负责创建 app 并注册蓝图
+├─ settings.py               数据库与 Flask 配置
+├─ models.py                 房源、用户、推荐记录模型
+├─ index_page.py             首页展示与搜索提示接口
+├─ list_page.py              房源列表、搜索结果与分页
+├─ detail_page.py            房源详情、统计接口、预测接口、推荐写入
+├─ user.py                   注册、登录、退出、用户中心、收藏、浏览记录
+├─ templates/                Jinja2 页面模板
+├─ static/css/               页面样式文件
+├─ static/js/                页面交互与 ECharts 图表脚本
+└─ utils/
+   ├─ con_to_db.py           PyMySQL 查询工具
+   ├─ pearson_recommend.py   协同过滤推荐算法
+   └─ regression_data.py     线性回归预测工具</pre>
+    <p>该目录结构体现了 Flask 项目常见的分层方式。入口文件只负责应用创建和蓝图注册，业务代码不集中堆放在一个文件中，而是按照页面和功能拆分。模板与静态资源分离，使后端视图函数更专注于数据获取和业务逻辑。</p>
+
+    <h3>3.3 路由与蓝图组织</h3>
+    <p>系统在 <code>app.py</code> 中创建 Flask 实例，并通过 <code>register_blueprint</code> 注册首页、列表、详情和用户中心等蓝图。蓝图注册后，各模块可以独立声明路由。例如首页模块提供根路径和搜索提示接口，列表模块提供列表页和搜索结果页，详情模块提供房源详情页和图表数据接口，用户模块提供注册、登录、退出和用户中心等接口。</p>
+    <table>
+        <tr>
+            <th>模块</th>
+            <th>蓝图名</th>
+            <th>主要职责</th>
+        </tr>
+        <tr>
+            <td>首页模块</td>
+            <td><code>index_page</code></td>
+            <td>首页数据、最新房源、热门房源、关键词搜索提示。</td>
+        </tr>
+        <tr>
+            <td>列表模块</td>
+            <td><code>list_page</code></td>
+            <td>房源列表、搜索结果、分页展示、模板过滤器。</td>
+        </tr>
+        <tr>
+            <td>详情模块</td>
+            <td><code>detail_page</code></td>
+            <td>详情页展示、浏览记录写入、推荐结果、统计图表接口。</td>
+        </tr>
+        <tr>
+            <td>用户模块</td>
+            <td><code>user_page</code></td>
+            <td>注册、登录、退出、资料修改、收藏、浏览记录。</td>
+        </tr>
+    </table>
+
+    <h2>4 数据库设计</h2>
+    <h3>4.1 数据库总体说明</h3>
+    <p>原始项目使用 MySQL 数据库存储业务数据。数据库名称为 <code>house</code>，连接地址在 <code>settings.py</code> 中配置，默认形式为 <code>mysql://root:root@127.0.0.1:3306/house</code>。系统通过 Flask-SQLAlchemy 定义模型类，同时推荐算法工具中也使用 PyMySQL 直接执行部分 SQL 查询。</p>
+    <p>数据库中最核心的表包括 <code>house_info</code>、<code>user_info</code> 和 <code>house_recommend</code>。其中，<code>house_info</code> 保存房源的主体信息，是系统展示和统计的基础；<code>user_info</code> 保存用户账号资料以及收藏、浏览记录；<code>house_recommend</code> 保存用户对房源的浏览评分记录，是推荐算法的数据来源。</p>
+
+    <div class="figure-tip">
+        <p><strong>图 4-1 插入位置建议：</strong>在此处插入“数据库 E-R 图”。建议展示 User、House、Recommend 三个实体，以及用户浏览/收藏房源、推荐记录关联房源的逻辑关系。</p>
+    </div>
+
+    <h3>4.2 房源信息表设计</h3>
+    <table>
+        <tr>
+            <th>字段名</th>
+            <th>类型</th>
+            <th>含义</th>
+            <th>说明</th>
+        </tr>
+        <tr><td>id</td><td>Integer</td><td>主键</td><td>唯一标识一套房源。</td></tr>
+        <tr><td>title</td><td>String(100)</td><td>房源标题</td><td>用于列表与详情页展示。</td></tr>
+        <tr><td>rooms</td><td>String(100)</td><td>房源户型</td><td>如 1室1厅、2室1厅等。</td></tr>
+        <tr><td>area</td><td>String(100)</td><td>房源面积</td><td>原始项目中以字符串保存，展示时直接输出，统计时参与单价计算。</td></tr>
+        <tr><td>price</td><td>String(100)</td><td>房源价格</td><td>租金价格，详情页和列表页核心字段。</td></tr>
+        <tr><td>direction</td><td>String(100)</td><td>朝向</td><td>用于描述房屋采光方向。</td></tr>
+        <tr><td>rent_type</td><td>String(100)</td><td>租住类型</td><td>如整租、合租。</td></tr>
+        <tr><td>region</td><td>String(100)</td><td>行政区</td><td>搜索和展示使用。</td></tr>
+        <tr><td>block</td><td>String(100)</td><td>商圈/街道</td><td>详情图表统计的重要维度。</td></tr>
+        <tr><td>address</td><td>String(100)</td><td>小区地址</td><td>用于房源位置描述和同小区推荐。</td></tr>
+        <tr><td>traffic</td><td>String(100)</td><td>交通条件</td><td>展示地铁、公交或周边交通描述。</td></tr>
+        <tr><td>publish_time</td><td>Integer</td><td>发布时间</td><td>以时间戳形式参与排序和趋势分析。</td></tr>
+        <tr><td>facilities</td><td>TEXT</td><td>配套设施</td><td>用短横线分隔，详情页拆分展示。</td></tr>
+        <tr><td>highlights</td><td>TEXT</td><td>房屋优势</td><td>描述房源亮点。</td></tr>
+        <tr><td>matching</td><td>TEXT</td><td>周边配套</td><td>描述附近生活设施。</td></tr>
+        <tr><td>travel</td><td>TEXT</td><td>公交出行</td><td>描述公交与出行便利度。</td></tr>
+        <tr><td>page_views</td><td>Integer</td><td>浏览量</td><td>用于热门房源排序。</td></tr>
+        <tr><td>landlord</td><td>String(100)</td><td>房东姓名</td><td>详情页联系信息。</td></tr>
+        <tr><td>phone_num</td><td>String(100)</td><td>房东电话</td><td>详情页联系信息。</td></tr>
+        <tr><td>house_num</td><td>String(100)</td><td>房源编号</td><td>用于业务编号展示。</td></tr>
+    </table>
+
+    <h3>4.3 用户信息表设计</h3>
+    <p><code>user_info</code> 表保存用户账号和个人资料。原始项目没有单独建立收藏表和浏览记录表，而是将收藏房源 ID 与浏览房源 ID 以逗号分隔字符串形式保存在 <code>collect_id</code> 和 <code>seen_id</code> 字段中。这种实现方式简单直观，适合教学项目和小规模数据场景，但在大规模系统中可扩展性有限，后续可拆分为关系表。</p>
+    <table>
+        <tr><th>字段名</th><th>类型</th><th>含义</th><th>说明</th></tr>
+        <tr><td>id</td><td>Integer</td><td>主键</td><td>唯一标识用户。</td></tr>
+        <tr><td>name</td><td>String(100)</td><td>用户名</td><td>注册、登录和 Cookie 标识使用。</td></tr>
+        <tr><td>password</td><td>String(100)</td><td>密码</td><td>原始项目以明文形式保存，生产环境应加密。</td></tr>
+        <tr><td>email</td><td>String(100)</td><td>邮箱</td><td>个人资料字段。</td></tr>
+        <tr><td>addr</td><td>String(100)</td><td>住址</td><td>个人资料字段。</td></tr>
+        <tr><td>collect_id</td><td>String(250)</td><td>收藏房源 ID</td><td>逗号分隔保存。</td></tr>
+        <tr><td>seen_id</td><td>String(250)</td><td>浏览记录 ID</td><td>逗号分隔保存。</td></tr>
+    </table>
+
+    <h3>4.4 推荐记录表设计</h3>
+    <p><code>house_recommend</code> 表用于记录用户与房源之间的浏览行为。每当登录用户访问某套房源详情页时，系统会查询推荐记录中是否已有该用户与该房源的记录。如果存在，则将浏览评分 <code>score</code> 加一；如果不存在，则插入一条新记录。推荐算法根据不同用户对房源的浏览评分计算相似度。</p>
+    <table>
+        <tr><th>字段名</th><th>类型</th><th>含义</th><th>说明</th></tr>
+        <tr><td>id</td><td>Integer</td><td>主键</td><td>推荐记录唯一编号。</td></tr>
+        <tr><td>user_id</td><td>Integer</td><td>用户 ID</td><td>关联用户。</td></tr>
+        <tr><td>house_id</td><td>Integer</td><td>房源 ID</td><td>关联房源。</td></tr>
+        <tr><td>title</td><td>String(100)</td><td>房源标题</td><td>冗余保存，便于读取。</td></tr>
+        <tr><td>address</td><td>String(100)</td><td>小区地址</td><td>冗余保存，便于展示或分析。</td></tr>
+        <tr><td>block</td><td>String(100)</td><td>商圈</td><td>冗余保存，便于分析。</td></tr>
+        <tr><td>score</td><td>Integer</td><td>浏览评分</td><td>浏览次数越多，分值越高。</td></tr>
+    </table>
+
+    <h2>5 主要功能模块设计与实现</h2>
+    <h3>5.1 首页模块</h3>
+    <p>首页模块由 <code>index_page.py</code> 实现，主要负责系统首页展示和搜索提示。首页视图函数查询房源总数，按发布时间获取最新房源，按浏览量获取热门房源，并将数据传入 <code>templates/index.html</code> 模板进行渲染。首页是用户进入系统后的第一页面，因此其职责不是展示全部数据，而是提供关键入口和代表性房源。</p>
+    <p>首页还提供关键词搜索提示接口 <code>/search/keyword/</code>。该接口接收 POST 请求，根据用户当前选择的搜索类型判断是地区搜索还是户型搜索。地区搜索会匹配行政区、商圈和小区地址；户型搜索会匹配房源户型。接口返回 JSON 数据，包含候选名称和对应数量，前端可据此展示联想提示。</p>
+    <div class="figure-tip">
+        <p><strong>图 5-1 插入位置建议：</strong>在此处插入“首页搜索流程图”。流程可包括输入关键词、判断搜索类型、查询数据库、聚合数量、返回 JSON、前端展示提示。</p>
+    </div>
+
+    <h3>5.2 房源列表模块</h3>
+    <p>房源列表模块由 <code>list_page.py</code> 实现，原始项目的基本能力包括搜索结果展示、最新房源列表、热门房源列表和分页访问。用户可以从首页搜索进入 <code>/query</code> 路由，也可以通过 <code>/list/pattern/&lt;page&gt;</code> 查看按发布时间排列的房源列表，通过 <code>/list/hot_house/&lt;page&gt;</code> 查看按浏览热度排列的房源列表。</p>
+    <p>列表分页通过页码参数控制。系统查询对应房源集合后，将当前页所需的房源数据传入模板。模板结合分页组件展示上一页、下一页或页码链接。分页的意义在于避免一次性展示过多房源，提升页面可读性，也减少单次渲染压力。</p>
+    <p>列表模块还定义了模板过滤器。例如 <code>dealover</code> 用于处理过长标题，使列表卡片保持整洁；<code>dealdirection</code> 用于处理朝向字段为空的情况。这类过滤器让模板中可以直接调用格式化逻辑，减少页面层的重复判断。</p>
+
+    <h3>5.3 房源详情模块</h3>
+    <p>详情模块由 <code>detail_page.py</code> 实现，是原始系统中信息密度最高的模块。用户访问 <code>/house/&lt;hid&gt;</code> 时，系统根据房源 ID 查询房源对象。如果房源不存在，则返回 404；如果存在，则拆分配套设施字段，查询用户登录状态，并处理浏览记录和推荐记录。</p>
+    <p>对于登录用户，详情页访问行为会被写入两个位置。第一，系统将房源 ID 写入用户表中的 <code>seen_id</code> 字段，用于用户中心展示浏览记录。第二，系统将用户对该房源的浏览行为写入 <code>house_recommend</code> 表。如果记录已经存在，则增加 <code>score</code>；如果不存在，则新增记录。这样，详情页不仅是展示页面，也是推荐算法的数据采集入口。</p>
+    <p>详情页展示内容包括房源标题、价格、户型、面积、朝向、租住类型、所在区域、小区地址、交通条件、配套设施、房屋优势、周边描述、公交出行、房东联系方式以及相似推荐房源。除此之外，详情页还嵌入多个统计图表，用于说明当前房源所在商圈的整体情况。</p>
+
+    <div class="figure-tip">
+        <p><strong>图 5-2 插入位置建议：</strong>在此处插入“房源详情页截图”。建议截取房源基础信息区域、配套设施区域和下方数据图表入口。</p>
+    </div>
+
+    <h3>5.4 用户模块</h3>
+    <p>用户模块由 <code>user.py</code> 实现，负责注册、登录、退出、用户中心、资料修改、收藏与浏览记录管理。注册接口接收用户名、密码和邮箱，先检查用户名是否已存在，若不存在则写入用户表，并通过 Cookie 保存用户名。登录接口根据用户名查询用户记录，并比对密码；登录成功后同样设置 Cookie，用于后续识别用户。</p>
+    <p>用户中心路由为 <code>/user/&lt;name&gt;</code>。系统根据路径中的用户名查询用户对象，然后读取用户的收藏 ID 和浏览记录 ID。原始设计中，这些 ID 以逗号分隔字符串保存，因此展示前需要拆分字符串，并逐个查询对应的房源对象。用户中心模板将这些房源对象渲染为列表，使用户能够回看曾经收藏或浏览过的房源。</p>
+    <p>资料修改接口 <code>/modify/userinfo/&lt;option&gt;</code> 根据传入的 option 判断修改昵称、地址、密码还是邮箱。收藏接口 <code>/add/collection/&lt;hid&gt;</code> 会判断用户是否登录，若已登录则将房源 ID 写入 <code>collect_id</code>。取消收藏接口 <code>/collect_off</code> 接收用户与房源 ID，将对应 ID 从收藏字符串中移除。清空浏览记录接口 <code>/del_record</code> 则将 <code>seen_id</code> 置为空字符串。</p>
+
+    <h2>6 数据统计与预测可视化设计</h2>
+    <h3>6.1 可视化设计概述</h3>
+    <p>原始系统在房源详情页中集成了数据可视化能力。与首页和列表页不同，详情页的图表数据围绕当前房源所在的商圈展开。这样设计的原因是，用户在查看单套房源时，往往需要判断该房源所在区域是否值得选择。单套房源的价格和条件只能体现个体情况，而商圈级统计图表能够提供更宏观的参考。</p>
+    <p>系统使用 ECharts 完成图表绘制，前端通过 Ajax 请求后端 JSON 接口。后端接口负责统计数据库数据并返回结构化结果，前端脚本负责选择图表类型、配置坐标轴、图例、数据系列、提示框和图表主题。这种前后端分工使得数据逻辑与渲染逻辑相对独立。</p>
+
+    <h3>6.2 户型占比图</h3>
+    <p>户型占比接口为 <code>/get/piedata/&lt;block&gt;</code>。后端根据当前商圈查询房源户型，并按户型分组统计数量。返回数据格式为包含 <code>name</code> 和 <code>value</code> 的对象数组。前端脚本 <code>show_data_pie.js</code> 将该数据渲染为饼图，用于展示当前商圈中不同户型的供应占比。</p>
+    <p>户型占比图的业务意义在于帮助用户判断某种户型在当前商圈是否常见。如果某户型占比较高，说明市场供应充足，用户有更多选择；如果占比较低，则可能意味着该户型较稀缺，用户需要更快决策或扩大搜索范围。</p>
+
+    <h3>6.3 小区房源数量 TOP20</h3>
+    <p>小区房源数量接口为 <code>/get/columndata/&lt;block&gt;</code>。后端按小区地址统计房源数量，并截取数量最高的前二十项。前端脚本 <code>show_column_data.js</code> 将结果渲染为柱状图。该图表展示当前商圈中房源供应较集中的小区，可辅助用户理解区域内的房源分布。</p>
+
+    <h3>6.4 房价走势预测</h3>
+    <p>房价走势预测接口为 <code>/get/scatterdata/&lt;block&gt;</code>。后端查询当前商圈下按发布时间分组后的平均单价，平均单价由 <code>price / area</code> 计算得到。随后，系统将时间序列索引作为自变量，将平均单价作为因变量，调用 <code>utils/regression_data.py</code> 中的线性回归函数预测下一时间点的价格。</p>
+    <p>该预测功能属于基础趋势预测，并不等同于专业房地产估值模型。其价值在于用简单模型帮助用户观察当前商圈价格的上升或下降趋势。前端脚本 <code>f_data.js</code> 使用散点图展示实际数据，并使用线性回归线展示趋势方向。</p>
+
+    <div class="figure-tip">
+        <p><strong>图 6-1 插入位置建议：</strong>在此处插入“房价走势预测图”。建议截图包含散点、线性预测线和坐标轴，用于说明模型输出与可视化效果。</p>
+    </div>
+
+    <h3>6.5 户型价格走势</h3>
+    <p>户型价格走势接口为 <code>/get/brokenlinedata/&lt;block&gt;</code>。后端分别查询当前商圈内 <code>1室1厅</code>、<code>2室1厅</code>、<code>2室2厅</code>、<code>3室2厅</code> 四类户型的平均单价，并按发布时间排序，取最近一段数据返回。前端脚本 <code>show_broken_line_data.js</code> 将四组数据绘制为多折线图。</p>
+    <p>该图表能够帮助用户比较不同户型的价格变化。如果某类户型价格明显高于其他户型，说明该户型可能在当前商圈更受欢迎或供应较少；如果多类户型走势接近，则说明商圈整体价格水平较稳定。</p>
+
+    <h2>7 推荐算法设计</h2>
+    <h3>7.1 推荐数据来源</h3>
+    <p>推荐功能的数据来源是用户对房源详情页的浏览行为。每当登录用户访问详情页时，系统会在 <code>house_recommend</code> 表中记录用户 ID、房源 ID 和浏览评分。浏览评分 <code>score</code> 可理解为用户对该房源的兴趣强度，访问次数越多，分值越高。</p>
+    <p>这种推荐数据采集方式不需要用户主动评分，属于隐式反馈。隐式反馈数据适合租房系统，因为普通用户通常不会主动给房源打分，但浏览行为、收藏行为和停留行为可以间接反映偏好。原始项目使用浏览次数作为评分，逻辑简单，便于实现。</p>
+
+    <h3>7.2 皮尔逊相关系数</h3>
+    <p>推荐算法位于 <code>utils/pearson_recommend.py</code>。该模块首先从推荐记录表中读取所有用户 ID，然后查询每个用户浏览过的房源及其评分，构造用户-房源评分字典。对于两个用户，系统找出二者共同浏览过的房源，并使用皮尔逊相关系数计算相似度。</p>
+    <p>皮尔逊相关系数用于衡量两个用户评分变化趋势的一致性。若两个用户在共同浏览房源上的评分变化方向相近，则相似度较高；若评分变化方向差异较大，则相似度较低。对于没有共同浏览房源的用户，系统返回相似度为零。</p>
+
+    <div class="figure-tip">
+        <p><strong>图 7-1 插入位置建议：</strong>在此处插入“皮尔逊相关系数公式图”。项目目录中已有 <code>utils/pearson公式.png</code>，可直接作为论文公式插图。</p>
+    </div>
+
+    <h3>7.3 推荐生成流程</h3>
+    <p>推荐流程包括五个步骤。第一步，获取所有存在推荐记录的用户。第二步，计算当前用户与其他用户之间的相似度。第三步，选择相似度较高的用户作为参考用户。第四步，读取参考用户浏览过但当前用户未浏览过的房源。第五步，按照参考用户评分或加权评分排序，返回前若干套房源作为推荐结果。</p>
+    <p>如果推荐算法无法产生结果，例如当前用户没有足够浏览记录，或没有相似用户，详情页会回退到同小区热门房源推荐。这种回退策略可以保证推荐区域不会因为数据不足而空白，同时仍然保持与当前房源有一定关联。</p>
+
+    <div class="figure-tip">
+        <p><strong>图 7-2 插入位置建议：</strong>在此处插入“推荐算法流程图”。流程应包含浏览记录写入、评分矩阵构造、相似度计算、候选房源筛选、推荐结果返回。</p>
+    </div>
+
+    <h2>8 前端页面与交互设计</h2>
+    <h3>8.1 页面结构</h3>
+    <p>原始项目的页面模板主要包括首页、列表页、搜索结果页、详情页和用户中心页。首页用于聚合入口，列表页用于展示房源集合，搜索结果页用于展示关键词查询结果，详情页用于展示单套房源完整信息和区域图表，用户中心页用于展示个人资料、收藏和浏览记录。</p>
+    <p>页面整体使用 Bootstrap 栅格系统进行布局，使用 Font Awesome 提供基础图标，使用自定义 CSS 调整房源卡片、详情信息块和用户中心区域。前端交互主要依赖 jQuery，例如注册登录提交、搜索提示、收藏请求、删除收藏和清空浏览记录等。</p>
+
+    <h3>8.2 首页交互</h3>
+    <p>首页搜索区域允许用户在地区搜索和户型搜索之间切换。当前端切换搜索类型时，会修改输入框的 <code>name</code> 属性和占位提示文本，从而决定提交给后端的参数。用户输入关键词后，前端可以请求搜索提示接口，并展示匹配项。</p>
+    <p>首页同时展示最新房源和热门房源。最新房源按照发布时间倒序排列，突出信息的新鲜度；热门房源按照浏览量排序，体现用户关注度。这种双列表结构满足了用户“看新房源”和“看热门房源”的两种常见浏览心理。</p>
+
+    <h3>8.3 详情页交互</h3>
+    <p>详情页的交互主要包括收藏、图表加载和推荐房源跳转。收藏按钮通过请求后端收藏接口实现，后端根据 Cookie 判断用户是否登录。图表加载通过页面初始化时发起 Ajax 请求完成，分别请求户型占比、小区数量、价格走势和户型价格走势接口。推荐房源以卡片形式展示，用户点击后可进入其他房源详情页。</p>
+
+    <h3>8.4 用户中心交互</h3>
+    <p>用户中心集中展示用户资料、收藏房源和浏览记录。资料修改通过表单提交到不同 option 的接口。收藏房源可以取消，浏览记录可以清空。用户中心是系统个性化能力的集中体现，它不仅让用户管理自己的行为数据，也为推荐算法提供了行为积累的结果展示。</p>
+
+    <div class="figure-tip">
+        <p><strong>图 8-1 插入位置建议：</strong>在此处插入“用户中心页面截图”。截图建议包含用户资料、收藏列表和浏览记录区域。</p>
+    </div>
+
+    <h2>9 系统运行环境与部署说明</h2>
+    <h3>9.1 开发环境</h3>
+    <p>原始项目建议在 Windows 10/11 环境下运行，也可在 Linux 或 macOS 上部署。Python 版本建议为 3.8 及以上。数据库使用 MySQL 5.7 或 MySQL 8.0。浏览器建议使用 Chrome、Edge 或其他现代浏览器。</p>
+    <table>
+        <tr><th>环境项</th><th>建议配置</th></tr>
+        <tr><td>操作系统</td><td>Windows 10/11</td></tr>
+        <tr><td>Python</td><td>Python 3.8 及以上</td></tr>
+        <tr><td>数据库</td><td>MySQL 5.7/8.0</td></tr>
+        <tr><td>后端框架</td><td>Flask、Flask-SQLAlchemy</td></tr>
+        <tr><td>数据库驱动</td><td>PyMySQL</td></tr>
+        <tr><td>算法库</td><td>scikit-learn、numpy</td></tr>
+        <tr><td>前端库</td><td>Bootstrap、jQuery、ECharts</td></tr>
+    </table>
+
+    <h3>9.2 依赖安装</h3>
+    <pre>pip install -r requirements.txt</pre>
+    <p>原始项目的依赖包括 <code>flask</code>、<code>flask-sqlalchemy</code>、<code>pymysql</code>、<code>scikit-learn</code> 和 <code>numpy</code>。其中 Flask 提供 Web 框架能力，Flask-SQLAlchemy 提供 ORM 能力，PyMySQL 提供 MySQL 连接能力，scikit-learn 与 numpy 用于线性回归预测。</p>
+
+    <h3>9.3 数据库配置</h3>
+    <p>数据库配置位于 <code>settings.py</code>。默认连接字符串如下：</p>
+    <pre>SQLALCHEMY_DATABASE_URI = 'mysql://root:root@127.0.0.1:3306/house'</pre>
+    <p>运行系统前，需要确保 MySQL 服务已启动，并且已经创建名称为 <code>house</code> 的数据库，同时数据库中存在 <code>house_info</code>、<code>user_info</code> 和 <code>house_recommend</code> 等表结构及必要数据。</p>
+
+    <h3>9.4 启动方式</h3>
+    <pre>python app.py</pre>
+    <p>项目默认监听端口为 <code>5001</code>。启动成功后，可在浏览器访问 <code>http://127.0.0.1:5001/</code> 打开系统首页。开发阶段可使用 Flask 内置服务器运行，生产环境不建议直接使用开发服务器，应考虑使用 Gunicorn、uWSGI 或其他 WSGI 服务部署。</p>
+
+    <h2>10 测试方案</h2>
+    <h3>10.1 功能测试</h3>
+    <p>功能测试应覆盖系统的主要业务路径。首页测试需要检查房源总量、最新房源、热门房源是否正确显示，搜索提示是否能根据关键词返回结果。列表测试需要检查分页是否可用，最新列表和热门列表排序是否符合预期。详情页测试需要检查房源基础信息是否完整，图表接口是否返回数据，推荐区域是否能展示房源。</p>
+    <p>用户模块测试应覆盖注册、重复注册、正确登录、错误密码登录、退出登录、修改个人资料、收藏房源、重复收藏、取消收藏和清空浏览记录等场景。推荐模块测试应通过多个用户的浏览行为构造数据，验证推荐接口是否能够返回用户未浏览过的候选房源。</p>
+
+    <h3>10.2 接口测试</h3>
+    <table>
+        <tr><th>接口</th><th>测试重点</th><th>预期结果</th></tr>
+        <tr><td><code>/</code></td><td>首页访问</td><td>返回首页模板，展示最新房源和热门房源。</td></tr>
+        <tr><td><code>/search/keyword/</code></td><td>关键词提示</td><td>返回匹配名称和数量。</td></tr>
+        <tr><td><code>/query</code></td><td>搜索结果</td><td>返回符合地区或户型条件的房源。</td></tr>
+        <tr><td><code>/list/pattern/&lt;page&gt;</code></td><td>最新列表分页</td><td>返回指定页房源。</td></tr>
+        <tr><td><code>/list/hot_house/&lt;page&gt;</code></td><td>热门列表分页</td><td>按浏览量展示房源。</td></tr>
+        <tr><td><code>/house/&lt;hid&gt;</code></td><td>详情页</td><td>展示房源详情，登录用户写入浏览记录。</td></tr>
+        <tr><td><code>/get/piedata/&lt;block&gt;</code></td><td>户型占比</td><td>返回户型统计数组。</td></tr>
+        <tr><td><code>/get/scatterdata/&lt;block&gt;</code></td><td>价格预测</td><td>返回时间序列和预测点。</td></tr>
+        <tr><td><code>/register</code></td><td>用户注册</td><td>新用户写入数据库，重复用户返回提示。</td></tr>
+        <tr><td><code>/login</code></td><td>用户登录</td><td>正确账号返回成功并设置 Cookie。</td></tr>
+    </table>
+
+    <h3>10.3 异常测试</h3>
+    <p>异常测试包括访问不存在的房源 ID、未登录状态下收藏房源、搜索空关键词、数据库中某商圈无图表数据、用户中心访问不存在的用户名等。系统应尽量返回明确结果，而不是出现未捕获异常。原始项目中部分接口已通过空数组或重定向方式处理异常场景。</p>
+
+    <h2>11 原始项目边界与后续扩展说明</h2>
+    <h3>11.1 原始项目边界</h3>
+    <p>原始项目的定位是基础房源展示与数据分析系统。其重点不是大型智能决策平台，也不是地图空间分析系统，而是围绕租房信息展示流程构建一个完整、可运行、可演示的 Web 应用。系统提供的数据分析属于辅助型分析，推荐算法属于基础协同过滤实践，价格预测属于线性趋势预测。</p>
+    <p>因此，本文档不将 AI 对话、地图找房、悬浮窗、卫星地图、复杂全文检索、地图对比跳转等后续升级作为原始系统内容。这些功能可以作为系统未来扩展方向，但不影响原始项目本身的开发逻辑和论文说明。</p>
+
+    <h3>11.2 可扩展方向</h3>
+    <p>从数据结构角度，后续可以将用户收藏和浏览记录从字符串字段拆分为独立关系表，以提升查询效率和数据规范性。从安全角度，可以对用户密码进行哈希加密，增加 CSRF 防护和表单校验。从推荐算法角度，可以引入基于内容的推荐、矩阵分解或混合推荐模型。从可视化角度，可以增加更多维度的交互筛选和图表联动。从部署角度，可以将配置迁移到环境变量，并使用正式 WSGI 服务部署。</p>
+
+    <h2>12 结论</h2>
+    <p>本文档对房源信息展示系统的原始项目版本进行了完整说明。系统基于 Flask、MySQL、SQLAlchemy、Bootstrap、jQuery、ECharts 和 scikit-learn 构建，实现了房源展示、搜索提示、列表分页、详情查看、用户注册登录、收藏、浏览记录、协同过滤推荐和价格趋势可视化等功能。项目结构清晰，功能链路完整，能够满足租房信息展示类课程项目或原型系统的基本要求。</p>
+    <p>从开发价值来看，本项目覆盖了 Web 应用开发中的多个关键环节，包括路由设计、模板渲染、数据库建模、用户状态保持、Ajax 接口、数据统计、图表渲染和简单机器学习预测。通过该项目，开发者能够理解一个中小型 Flask 应用从需求分析到模块实现、从数据库设计到前端展示、从用户行为采集到推荐计算的完整流程。</p>
+    <p>虽然原始项目在安全性、数据规范性、推荐精度和部署规范方面仍存在提升空间，但它已经具备完整系统雏形。后续若继续升级，可在保持原有业务逻辑稳定的基础上，引入更强的检索能力、更完善的数据模型、更智能的推荐算法和更丰富的空间可视化功能。</p>
+
+    <h2>参考文献</h2>
+    <ol>
+        <li>Flask 官方文档：Flask Web Development Framework Documentation.</li>
+        <li>SQLAlchemy 官方文档：SQLAlchemy ORM Documentation.</li>
+        <li>MySQL 官方文档：MySQL Reference Manual.</li>
+        <li>Apache ECharts 官方文档：ECharts Documentation.</li>
+        <li>scikit-learn 官方文档：LinearRegression API Reference.</li>
+        <li>周志华：《机器学习》，清华大学出版社。</li>
+        <li>王珊、萨师煊：《数据库系统概论》，高等教育出版社。</li>
+    </ol>
+
+    <h2>附录 A：建议插图清单</h2>
+    <table>
+        <tr><th>图号</th><th>图片名称</th><th>建议内容</th><th>建议来源</th></tr>
+        <tr><td>图 1-1</td><td>系统首页截图</td><td>首页导航、搜索框、最新房源和热门房源。</td><td>浏览器截图</td></tr>
+        <tr><td>图 3-1</td><td>系统总体架构图</td><td>浏览器、Flask、蓝图、数据库、图表脚本之间的数据流。</td><td>自行绘制</td></tr>
+        <tr><td>图 4-1</td><td>数据库 E-R 图</td><td>House、User、Recommend 三类实体关系。</td><td>自行绘制</td></tr>
+        <tr><td>图 5-1</td><td>首页搜索流程图</td><td>输入关键词、判断类型、查询数据库、返回提示。</td><td>自行绘制</td></tr>
+        <tr><td>图 5-2</td><td>房源详情页截图</td><td>房源基础信息、设施、推荐和图表区域。</td><td>浏览器截图</td></tr>
+        <tr><td>图 6-1</td><td>价格走势预测图</td><td>散点数据、预测线、坐标轴。</td><td>详情页截图</td></tr>
+        <tr><td>图 7-1</td><td>皮尔逊相关系数公式</td><td>推荐算法相似度公式。</td><td><code>utils/pearson公式.png</code></td></tr>
+        <tr><td>图 7-2</td><td>推荐算法流程图</td><td>行为采集、相似度计算、候选筛选、推荐输出。</td><td>自行绘制</td></tr>
+        <tr><td>图 8-1</td><td>用户中心截图</td><td>用户资料、收藏房源、浏览记录。</td><td>浏览器截图</td></tr>
+    </table>
+</article>
+</body>
+</html>

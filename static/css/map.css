@@ -1,0 +1,362 @@
+/* 地图找房页面：使用固定视口，左侧筛选面板 + 右侧地图 */
+body.map-page {
+    height: 100vh;
+    overflow: hidden;
+    background: #edf2f6;
+}
+
+.map-page #mainNav {
+    height: 64px;
+}
+
+.map-shell {
+    display: grid;
+    grid-template-columns: 390px minmax(0, 1fr);
+    height: 100vh;
+    padding-top: 64px;
+}
+
+/* 左侧筛选与房源列表面板 */
+.map-panel {
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 64px);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #fff;
+    border-right: 1px solid var(--line, #dfe6ee);
+    box-shadow: 12px 0 28px rgba(28, 42, 58, .08);
+}
+
+.map-panel__hero {
+    flex-shrink: 0;
+    padding: 22px 22px 16px;
+    border-bottom: 1px solid var(--line, #dfe6ee);
+}
+
+.map-panel__hero h1 {
+    margin: 0 0 6px;
+    color: var(--ink, #243042);
+    font-size: 26px;
+    font-weight: 900;
+}
+
+.map-panel__hero p {
+    margin: 0;
+    color: var(--muted, #687385);
+    font-size: 14px;
+}
+
+/* 地图筛选表单：关键词、租金、户型、排序 */
+.map-filter {
+    flex-shrink: 0;
+    display: grid;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line, #dfe6ee);
+}
+
+.map-filter__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.map-filter label {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    color: var(--muted, #687385);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.map-filter input,
+.map-filter select,
+.map-commute select {
+    width: 100%;
+    min-height: 40px;
+    color: var(--ink, #243042);
+    border: 1px solid var(--line, #dfe6ee);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #fff;
+}
+
+.map-filter__button,
+.map-commute button {
+    min-height: 40px;
+    border: 1px solid var(--brand, #176b87);
+    border-radius: 8px;
+    background: var(--brand, #176b87);
+    color: #fff;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+/* 通勤圈控制区 */
+.map-commute {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px 64px;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line, #dfe6ee);
+}
+
+.map-commute strong {
+    display: block;
+    color: var(--ink, #243042);
+}
+
+.map-commute span {
+    color: var(--muted, #687385);
+    font-size: 12px;
+}
+
+.map-commute button {
+    background: #fff;
+    color: var(--brand, #176b87);
+}
+
+/* 地图统计摘要 */
+.map-stats {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line, #dfe6ee);
+}
+
+.map-stats div {
+    padding: 12px 10px;
+    background: var(--wash, #f4f7fa);
+    border-radius: 8px;
+}
+
+.map-stats strong {
+    display: block;
+    color: var(--brand, #176b87);
+    font-size: 22px;
+    line-height: 1.1;
+}
+
+.map-stats span {
+    color: var(--muted, #687385);
+    font-size: 12px;
+}
+
+.map-result-head {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px 8px;
+}
+
+.map-result-head strong {
+    color: var(--ink, #243042);
+    font-size: 16px;
+}
+
+.map-result-head span {
+    color: var(--muted, #687385);
+    font-size: 13px;
+}
+
+/* 左侧房源结果列表：独立滚动区域 */
+.map-results {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 0 18px 20px;
+    border-top: 1px solid rgba(223, 230, 238, .64);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(23, 107, 135, .46) transparent;
+}
+
+.map-results::-webkit-scrollbar {
+    width: 8px;
+}
+
+.map-results::-webkit-scrollbar-thumb {
+    background: rgba(23, 107, 135, .42);
+    border-radius: 999px;
+}
+
+.map-results::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.map-result-card {
+    margin: 10px 0;
+    padding: 14px;
+    border: 1px solid var(--line, #dfe6ee);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 18px rgba(28, 42, 58, .06);
+    cursor: pointer;
+}
+
+.map-result-card:hover,
+.map-result-card.is-active {
+    border-color: var(--brand, #176b87);
+    box-shadow: 0 12px 24px rgba(28, 42, 58, .12);
+}
+
+.map-result-card h3 {
+    margin: 0 0 8px;
+    color: var(--ink, #243042);
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.map-result-card p {
+    margin: 0 0 8px;
+    color: var(--muted, #687385);
+    font-size: 13px;
+}
+
+.map-result-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted, #687385);
+    font-size: 12px;
+}
+
+.map-result-card__price {
+    color: var(--accent, #d94830);
+    font-size: 20px;
+    font-weight: 900;
+}
+
+/* 右侧地图主舞台 */
+.map-stage {
+    position: relative;
+    min-width: 0;
+}
+
+#house-map {
+    width: 100%;
+    height: 100%;
+}
+
+.map-hint {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    z-index: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 9px 12px;
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid var(--line, #dfe6ee);
+    border-radius: 8px;
+    color: var(--ink, #243042);
+    box-shadow: 0 10px 24px rgba(28, 42, 58, .12);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* 二维/卫星底图切换控件 */
+.map-layer-switch {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 500;
+    display: inline-flex;
+    padding: 4px;
+    background: rgba(255, 255, 255, .95);
+    border: 1px solid var(--line, #dfe6ee);
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(28, 42, 58, .12);
+}
+
+.map-layer-switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 74px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted, #687385);
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.map-layer-switch button.is-active {
+    background: var(--brand, #176b87);
+    color: #fff;
+}
+
+.leaflet-popup-content {
+    min-width: 210px;
+}
+
+/* 地图点位弹窗 */
+.map-popup h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.map-popup strong {
+    color: var(--accent, #d94830);
+    font-size: 18px;
+}
+
+.map-popup a {
+    display: inline-flex;
+    margin-top: 8px;
+    color: var(--brand, #176b87);
+    font-weight: 800;
+}
+
+@media (max-width: 991px) {
+    body.map-page {
+        height: auto;
+        overflow: auto;
+    }
+
+    .map-shell {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+
+    .map-panel {
+        height: auto;
+        max-height: none;
+        border-right: 0;
+    }
+
+    .map-stage {
+        height: 68vh;
+    }
+
+    .map-layer-switch {
+        top: 14px;
+        right: 14px;
+    }
+}
+
+@media (max-width: 560px) {
+    .map-filter__row,
+    .map-commute {
+        grid-template-columns: 1fr;
+    }
+
+    .map-shell {
+        padding-top: 58px;
+    }
+}

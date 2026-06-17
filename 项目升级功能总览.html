@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>房源信息展示系统升级功能总览</title>
+    <style>
+        body {
+            margin: 0;
+            color: #1f2937;
+            background: #f5f7fb;
+            font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+            line-height: 1.72;
+        }
+        .page {
+            width: 920px;
+            margin: 32px auto;
+            padding: 48px 56px;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(31, 41, 55, .08);
+        }
+        h1 {
+            margin: 0 0 12px;
+            color: #0f2a43;
+            font-size: 30px;
+            text-align: center;
+        }
+        .subtitle {
+            margin: 0 0 30px;
+            color: #64748b;
+            text-align: center;
+            font-size: 15px;
+        }
+        h2 {
+            margin: 34px 0 14px;
+            padding: 10px 14px;
+            color: #0f2a43;
+            background: #e8f3f7;
+            border-left: 5px solid #176b87;
+            font-size: 22px;
+        }
+        h3 {
+            margin: 22px 0 8px;
+            color: #17324d;
+            font-size: 18px;
+        }
+        p {
+            margin: 8px 0;
+        }
+        ul {
+            margin: 8px 0 12px 22px;
+            padding: 0;
+        }
+        li {
+            margin: 5px 0;
+        }
+        code {
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: #0f5066;
+            background: #eef6f8;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 13px;
+        }
+        table {
+            width: 100%;
+            margin: 14px 0 20px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px 12px;
+            border: 1px solid #d8e1ea;
+            vertical-align: top;
+            text-align: left;
+        }
+        th {
+            color: #0f2a43;
+            background: #f0f5f8;
+        }
+        .tag {
+            display: inline-block;
+            margin-right: 6px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            color: #176b87;
+            background: #e8f3f7;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .note {
+            padding: 12px 14px;
+            border-left: 4px solid #d94830;
+            background: #fff4f1;
+            color: #7a2d21;
+        }
+        .toc {
+            padding: 16px 20px;
+            background: #f7fafc;
+            border: 1px solid #d8e1ea;
+            border-radius: 8px;
+        }
+        .toc ol {
+            margin: 0 0 0 20px;
+            padding: 0;
+        }
+        @media print {
+            body {
+                background: #fff;
+            }
+            .page {
+                width: auto;
+                margin: 0;
+                padding: 24px 32px;
+                box-shadow: none;
+            }
+            h2 {
+                break-after: avoid;
+            }
+            table {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <h1>房源信息展示系统升级功能总览</h1>
+    <p class="subtitle">覆盖基础架构、地图找房、AI 助手、筛选分析、详情辅助决策及页面交互优化</p>
+
+    <section class="toc">
+        <strong>目录</strong>
+        <ol>
+            <li>系统基础结构</li>
+            <li>首页数据概览升级</li>
+            <li>列表与搜索筛选升级</li>
+            <li>详情页辅助决策升级</li>
+            <li>地图找房升级</li>
+            <li>AI 房源助手升级</li>
+            <li>全站交互与布局优化</li>
+            <li>配置与安全改造</li>
+            <li>验证情况</li>
+        </ol>
+    </section>
+
+    <h2>1. 系统基础结构</h2>
+    <p>项目基于 Flask 蓝图组织业务模块，原有功能包括首页展示、房源列表、搜索结果、房源详情、用户登录注册、收藏、浏览记录、推荐房源和数据图表。</p>
+    <table>
+        <thead>
+        <tr>
+            <th>基础模块</th>
+            <th>功能说明</th>
+            <th>对应代码位置</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>应用入口</td>
+            <td>初始化 Flask 应用，注册所有业务蓝图。</td>
+            <td><code>app.py</code></td>
+        </tr>
+        <tr>
+            <td>数据库模型</td>
+            <td>定义房源、用户、推荐记录等数据表模型。</td>
+            <td><code>models.py</code></td>
+        </tr>
+        <tr>
+            <td>系统配置</td>
+            <td>配置 MySQL 数据库连接和 SQLAlchemy。</td>
+            <td><code>settings.py</code></td>
+        </tr>
+        <tr>
+            <td>首页模块</td>
+            <td>展示最新房源、热门房源和搜索入口。</td>
+            <td><code>index_page.py</code>、<code>templates/index.html</code></td>
+        </tr>
+        <tr>
+            <td>列表模块</td>
+            <td>房源分页、热门排序、搜索结果列表。</td>
+            <td><code>list_page.py</code>、<code>templates/list.html</code>、<code>templates/search_list.html</code></td>
+        </tr>
+        <tr>
+            <td>详情模块</td>
+            <td>详情展示、设施、推荐、趋势图表、收藏入口。</td>
+            <td><code>detail_page.py</code>、<code>templates/detail_page.html</code></td>
+        </tr>
+        <tr>
+            <td>用户模块</td>
+            <td>注册、登录、退出、资料修改、收藏和浏览记录。</td>
+            <td><code>user.py</code>、<code>templates/user_page.html</code></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>2. 首页数据概览升级</h2>
+    <h3>2.1 市场概览能力</h3>
+    <p>首页新增市场数据概览，用于在进入系统时快速了解房源整体情况。</p>
+    <ul>
+        <li>统计平均月租。</li>
+        <li>统计平均面积。</li>
+        <li>统计覆盖商圈数量。</li>
+        <li>统计可选户型数量。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>index_page.py</code> 中新增市场统计逻辑，<code>templates/index.html</code> 中展示市场概览模块，<code>static/css/upgrade.css</code> 中定义展示样式。</p>
+
+    <h3>2.2 热门商圈快捷入口</h3>
+    <p>首页新增热门商圈入口，根据房源数量自动生成热门商圈列表，点击后进入对应搜索结果。</p>
+    <p><strong>代码位置：</strong><code>index_page.py</code>、<code>templates/index.html</code></p>
+
+    <h2>3. 列表与搜索筛选升级</h2>
+    <h3>3.1 高级筛选条</h3>
+    <p>列表页和搜索页新增统一高级筛选条，提升房源查找效率。</p>
+    <ul>
+        <li>支持最低租金、最高租金筛选。</li>
+        <li>支持最低面积、最高面积筛选。</li>
+        <li>支持户型关键词筛选。</li>
+        <li>支持整租/合租筛选。</li>
+        <li>支持最新、租金、面积、热度排序。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>list_page.py</code>、<code>templates/_filter_bar.html</code>、<code>templates/list.html</code>、<code>templates/search_list.html</code></p>
+
+    <h3>3.2 筛选统计与空状态</h3>
+    <p>筛选区域增加匹配数量、平均租金、覆盖商圈数量等摘要信息；当结果为空时显示空状态提示。</p>
+    <p><strong>代码位置：</strong><code>list_page.py</code>、<code>templates/_filter_bar.html</code>、<code>static/css/upgrade.css</code></p>
+
+    <h3>3.3 分页参数保持</h3>
+    <p>列表页翻页时保留当前筛选条件，筛选提交时自动回到第一页，避免筛选后页码失效。</p>
+    <p><strong>代码位置：</strong><code>list_page.py</code>、<code>templates/list.html</code></p>
+
+    <h2>4. 详情页辅助决策升级</h2>
+    <h3>4.1 租房成本助手</h3>
+    <p>详情页新增租房成本计算模块，用于辅助用户判断租房预算压力。</p>
+    <ul>
+        <li>输入月收入。</li>
+        <li>选择押金月数。</li>
+        <li>输入服务费比例。</li>
+        <li>输入每月其他支出。</li>
+        <li>自动计算首月准备金额、年成本、月支出占比和每平方米租金。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>templates/detail_page.html</code>、<code>static/js/upgrade.js</code>、<code>static/css/upgrade.css</code></p>
+
+    <h3>4.2 当前房源 AI 总结入口</h3>
+    <p>详情页将原房源对比按钮调整为当前房源 AI 总结入口。用户可填写通勤地点和关注点，AI 输出当前房源的优缺点、通勤判断、风险提示、适合人群和看房建议。</p>
+    <p><strong>代码位置：</strong><code>templates/detail_page.html</code>、<code>static/js/ai-compare.js</code>、<code>ai_compare.py</code></p>
+
+    <h2>5. 地图找房升级</h2>
+    <h3>5.1 独立地图找房页面</h3>
+    <p>新增独立地图找房功能，将房源列表和地图空间信息结合起来。</p>
+    <ul>
+        <li>页面路由：<code>/map</code></li>
+        <li>数据接口：<code>/api/map/houses</code></li>
+        <li>支持按关键词、租金、户型、排序加载地图房源。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>map_page.py</code>、<code>templates/map.html</code>、<code>static/js/map-finder.js</code>、<code>static/css/map.css</code></p>
+
+    <h3>5.2 二维与卫星地图切换</h3>
+    <p>地图页面支持二维地图和卫星地图实时切换。二维地图使用中文矢量瓦片以提升国内加载速度，卫星地图使用影像瓦片。</p>
+    <ul>
+        <li>二维地图：适合日常找房和道路识别。</li>
+        <li>卫星地图：适合观察小区周边环境和建筑密度。</li>
+        <li>切换底图时保留房源标记、筛选结果和通勤圈状态。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>templates/map.html</code>、<code>static/js/map-finder.js</code>、<code>static/css/map.css</code></p>
+
+    <h3>5.3 地图点位规则</h3>
+    <p>地图房源点位按热度区分颜色，增强快速识别能力。</p>
+    <ul>
+        <li><span class="tag">红色点</span>热点房源。</li>
+        <li><span class="tag">蓝色点</span>普通房源。</li>
+        <li>鼠标悬停点位时显示房源名称。</li>
+        <li>点击点位时显示房源弹窗和详情入口。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>map_page.py</code> 中生成 <code>is_hot</code> 标记，<code>static/js/map-finder.js</code> 中渲染红/蓝点和悬停提示。</p>
+
+    <h3>5.4 通勤圈功能</h3>
+    <p>地图支持点击任意位置设置通勤中心，并按半径筛选房源。</p>
+    <ul>
+        <li>支持 1.5 公里、3 公里、5 公里、8 公里半径。</li>
+        <li>支持清除通勤圈。</li>
+        <li>AI 跳转地图时可携带通勤目的地。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>static/js/map-finder.js</code>、<code>templates/map.html</code></p>
+
+    <h3>5.5 左侧房源列表可滚动</h3>
+    <p>地图左侧房源列表被升级为独立上下滑动区域，筛选条件和统计区域固定在面板上方，避免大量房源挤压页面。</p>
+    <p><strong>代码位置：</strong><code>static/css/map.css</code></p>
+
+    <h3>5.6 AI 地图对比跳转</h3>
+    <p>AI 助手中选择多个房源后，可快捷跳转到地图页面进行空间位置对比。</p>
+    <ul>
+        <li>跳转地址格式：<code>/map?compare_ids=1,2,3</code></li>
+        <li>地图页接收 <code>compare_ids</code> 后仅展示指定房源。</li>
+        <li>详情页单房源总结模式可跳转地图查看当前房源。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>static/js/ai-compare.js</code>、<code>static/js/map-finder.js</code>、<code>map_page.py</code></p>
+
+    <h2>6. AI 房源助手升级</h2>
+    <h3>6.1 AI 多房源对比</h3>
+    <p>首页、列表页、搜索页、地图页和个人中心均可将当前页面房源同步到 AI 助手，用户勾选多个房源后进行 AI 对比。</p>
+    <ul>
+        <li>价格对比。</li>
+        <li>面积与户型性价比。</li>
+        <li>通勤便利性分析。</li>
+        <li>交通风险提示。</li>
+        <li>附近福利和生活便利推断。</li>
+        <li>综合推荐排序。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>static/js/ai-compare.js</code>、<code>ai_compare.py</code></p>
+
+    <h3>6.2 AI 单房源总结</h3>
+    <p>详情页进入单房源总结模式，AI 不再要求选择两套房源，而是直接分析当前房源。</p>
+    <ul>
+        <li>总结房源核心信息。</li>
+        <li>给出优点和缺点。</li>
+        <li>结合用户填写的通勤地点做通勤判断。</li>
+        <li>给出适合人群和看房前确认事项。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>templates/detail_page.html</code> 中设置 <code>data-ai-mode="summary"</code>，<code>static/js/ai-compare.js</code> 中切换总结模式，<code>ai_compare.py</code> 中处理 <code>mode=summary</code>。</p>
+
+    <h3>6.3 AI 悬浮窗能力</h3>
+    <p>AI 助手采用对话式悬浮窗，不占用页面布局空间。</p>
+    <ul>
+        <li>支持拖动整个悬浮窗。</li>
+        <li>支持最小化为圆形悬浮球。</li>
+        <li>悬浮球可拖动，点击恢复完整窗口。</li>
+        <li>聊天消息区域支持上下拖动调整高度。</li>
+        <li>调整后的聊天区域高度会保存在浏览器本地。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>static/js/ai-compare.js</code>、<code>static/css/upgrade.css</code></p>
+
+    <h3>6.4 DeepSeek API 接入</h3>
+    <p>AI 功能接入 DeepSeek Chat Completions API，同时提供本地兜底逻辑，避免未配置 Key 时功能完全不可用。</p>
+    <ul>
+        <li>接口：<code>POST /api/ai/compare</code></li>
+        <li>模型：<code>deepseek-chat</code></li>
+        <li>支持多房源对比和单房源总结。</li>
+        <li>未配置 Key 时返回本地兜底分析。</li>
+        <li>鉴权失败时返回明确错误提示。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>ai_compare.py</code></p>
+
+    <h2>7. 全站交互与布局优化</h2>
+    <h3>7.1 全站返回按钮</h3>
+    <p>全站新增固定返回按钮，不参与页面文档流，不影响原页面显示。</p>
+    <ul>
+        <li>优先执行浏览器历史返回。</li>
+        <li>无历史记录时返回首页。</li>
+    </ul>
+    <p><strong>代码位置：</strong><code>static/js/ai-compare.js</code>、<code>static/css/upgrade.css</code></p>
+
+    <h3>7.2 房源卡片按钮调整</h3>
+    <p>房源卡片底部按钮从“加入对比”调整为“查看详情”，点击直接进入房源详情页。AI 助手通过隐藏结构化数据识别当前页面房源，不再依赖卡片按钮执行对比。</p>
+    <p><strong>代码位置：</strong><code>templates/index.html</code>、<code>templates/list.html</code>、<code>templates/search_list.html</code>、<code>templates/detail_page.html</code>、<code>static/js/ai-compare.js</code></p>
+
+    <h3>7.3 统一视觉样式</h3>
+    <p>新增统一升级样式，用于筛选条、市场概览、卡片按钮、AI 悬浮窗、返回按钮、空状态和响应式布局。</p>
+    <p><strong>代码位置：</strong><code>static/css/upgrade.css</code></p>
+
+    <h2>8. 配置与安全改造</h2>
+    <h3>8.1 本地 Key 配置</h3>
+    <p>已移除不可用的 bat 配置脚本，改为读取本地 JSON 配置文件。</p>
+    <ul>
+        <li>已删除：<code>配置DeepSeekKey一次.bat</code></li>
+        <li>已删除：<code>启动房源系统.bat</code></li>
+        <li>新增：<code>settings.local.json</code></li>
+    </ul>
+    <p>Key 写入方式：</p>
+    <pre><code>{
+  "DEEPSEEK_API_KEY": "你的 DeepSeek API Key"
+}</code></pre>
+    <p><strong>代码位置：</strong><code>settings.local.json</code>、<code>ai_compare.py</code></p>
+
+    <h3>8.2 Key 读取优先级</h3>
+    <p>系统读取 DeepSeek Key 的顺序如下：</p>
+    <ol>
+        <li>优先读取系统环境变量 <code>DEEPSEEK_API_KEY</code>。</li>
+        <li>若环境变量不存在，则读取项目根目录 <code>settings.local.json</code>。</li>
+        <li>若仍未配置，则返回本地兜底分析。</li>
+    </ol>
+    <p><strong>代码位置：</strong><code>ai_compare.py</code> 中 <code>_load_deepseek_api_key()</code></p>
+
+    <p class="note">安全说明：DeepSeek API Key 不应写入前端文件、模板文件或公开文档。若 Key 曾在截图中暴露，建议到 DeepSeek 控制台重新生成。</p>
+
+    <h2>9. 页面升级点简述</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>页面</th>
+            <th>升级点</th>
+            <th>主要代码位置</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>首页</td>
+            <td>市场概览、热门商圈、查看详情按钮、AI 房源识别。</td>
+            <td><code>templates/index.html</code>、<code>index_page.py</code></td>
+        </tr>
+        <tr>
+            <td>列表页</td>
+            <td>高级筛选、排序、筛选统计、查看详情按钮、AI 对比。</td>
+            <td><code>templates/list.html</code>、<code>list_page.py</code></td>
+        </tr>
+        <tr>
+            <td>搜索页</td>
+            <td>复用高级筛选、空状态、AI 对比。</td>
+            <td><code>templates/search_list.html</code>、<code>templates/_filter_bar.html</code></td>
+        </tr>
+        <tr>
+            <td>详情页</td>
+            <td>租房成本助手、AI 单房源总结、地图查看当前房源。</td>
+            <td><code>templates/detail_page.html</code>、<code>static/js/upgrade.js</code></td>
+        </tr>
+        <tr>
+            <td>地图页</td>
+            <td>二维/卫星切换、通勤圈、红蓝点、悬停房源名、左侧滚动列表、AI 地图对比。</td>
+            <td><code>templates/map.html</code>、<code>map_page.py</code>、<code>static/js/map-finder.js</code></td>
+        </tr>
+        <tr>
+            <td>个人中心</td>
+            <td>收藏和浏览记录房源接入 AI 对比候选数据。</td>
+            <td><code>templates/user_page.html</code></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>10. 验证情况</h2>
+    <p>升级过程中已进行语法与模板级验证，确保新增文件和核心脚本可正常解析。</p>
+    <ul>
+        <li><code>python -m py_compile app.py ai_compare.py map_page.py index_page.py list_page.py detail_page.py user.py</code></li>
+        <li><code>node --check static/js/upgrade.js</code></li>
+        <li><code>node --check static/js/ai-compare.js</code></li>
+        <li><code>node --check static/js/map-finder.js</code></li>
+        <li>Jinja 模板解析检查通过。</li>
+        <li><code>/api/ai/compare</code> 兜底模式测试通过。</li>
+        <li><code>/map</code> 页面渲染测试通过。</li>
+    </ul>
+
+    <h2>11. 后续建议</h2>
+    <ul>
+        <li>为房源表增加真实经纬度字段，替换当前稳定模拟坐标。</li>
+        <li>接入真实 POI 数据，用于周边学校、医院、商场、地铁等福利分析。</li>
+        <li>接入真实路线或通勤时间 API，提高 AI 通勤判断准确性。</li>
+        <li>增加 AI 调用频率限制，避免 Key 被异常消耗。</li>
+        <li>将用户收藏、浏览和筛选偏好沉淀为用户画像，用于个性化推荐。</li>
+    </ul>
+</main>
+</body>
+</html>
